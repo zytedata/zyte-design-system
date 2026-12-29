@@ -315,6 +315,9 @@ export function buildTokensTailwind(
   ) => {
     if (parts.length === 0) return;
     const [head, ...rest] = parts;
+    if (head === "__proto__" || head === "constructor" || head === "prototype") {
+      throw new Error(`tokens-build: unsafe token key "${head}".`);
+    }
     if (rest.length === 0) {
       target[head!] = value;
       return;
@@ -515,7 +518,7 @@ function parseOverlayMeta(raw: string): Record<string, string> {
   const lines = m[1]!.split(/\r?\n/);
   const out: Record<string, string> = {};
   for (let i = 0; i < lines.length; i++) {
-    const mm = lines[i]!.match(/^([a-zA-Z][\w-]*):[ \t]*(.*)$/);
+    const mm = lines[i]!.match(/^([a-zA-Z][\w-]*):(.*)$/);
     if (!mm) continue;
     let value = mm[2]!;
     if (/^[|>][+-]?$/.test(value.trim())) {
@@ -528,7 +531,7 @@ function parseOverlayMeta(raw: string): Record<string, string> {
       out[mm[1]!] = collected.join(folded ? " " : "\n").trim();
       continue;
     }
-    value = value.replace(/\s+#.*$/, "").trim();
+    value = value.replace(/\s#.*$/, "").trim();
     if (
       (value.startsWith('"') && value.endsWith('"')) ||
       (value.startsWith("'") && value.endsWith("'"))
@@ -633,7 +636,7 @@ export function composeTemplateMd(
 
 function stripFrontmatter(raw: string): string {
   const fm = raw.match(
-    /^(?:\s*<!--[\s\S]*?-->\s*)*---\r?\n[\s\S]*?\r?\n---\r?\n?/,
+    /^\s*(?:<!--(?:(?!-->)[\s\S])*-->\s*)*---\r?\n[\s\S]*?\r?\n---\r?\n?/,
   );
   if (!fm) return raw;
   return raw.slice(fm[0].length).replace(/^\r?\n+/, "");
@@ -883,7 +886,7 @@ export async function checkPackage(
     if (filename === "design.md") {
       const raw = await fs.readFile(filePath, "utf-8");
       const fmMatch = raw.match(
-        /^(?:\s*<!--[\s\S]*?-->\s*)*---\r?\n([\s\S]*?)\r?\n---/,
+        /^\s*(?:<!--(?:(?!-->)[\s\S])*-->\s*)*---\r?\n([\s\S]*?)\r?\n---/,
       );
       if (!fmMatch) {
         failures.push("design.md missing YAML frontmatter");

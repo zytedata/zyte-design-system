@@ -61,7 +61,7 @@ function splitDesignDoc(markdown: string): {
   body: string;
 } {
   const fmMatch = markdown.match(
-    /^(?:\s*<!--[\s\S]*?-->\s*)*---\r?\n([\s\S]*?)\r?\n---\r?\n?/,
+    /^\s*(?:<!--(?:(?!-->)[\s\S])*-->\s*)*---\r?\n([\s\S]*?)\r?\n---\r?\n?/,
   );
   if (!fmMatch) return { frontmatter: null, body: markdown };
   return {

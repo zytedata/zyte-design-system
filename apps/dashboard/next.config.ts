@@ -64,6 +64,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Baseline hardening for every route. Kept to headers that do not
+        // change how pages render (no CSP here: inline Next.js scripts would
+        // need a nonce pipeline).
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+        ],
+      },
+      {
         source: "/fonts/:path*",
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },

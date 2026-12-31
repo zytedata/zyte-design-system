@@ -531,7 +531,9 @@ function parseOverlayMeta(raw: string): Record<string, string> {
       out[mm[1]!] = collected.join(folded ? " " : "\n").trim();
       continue;
     }
-    value = value.replace(/\s#.*$/, "").trim();
+    const commentStart = value.search(/\s#/);
+    if (commentStart !== -1) value = value.slice(0, commentStart);
+    value = value.trim();
     if (
       (value.startsWith('"') && value.endsWith('"')) ||
       (value.startsWith("'") && value.endsWith("'"))

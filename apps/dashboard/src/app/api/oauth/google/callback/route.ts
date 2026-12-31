@@ -103,7 +103,12 @@ function parseCookies(header: string | null): Map<string, string> {
     if (index === -1) continue;
     const name = part.slice(0, index).trim();
     const value = part.slice(index + 1).trim();
-    if (name) map.set(name, decodeURIComponent(value));
+    if (!name) continue;
+    try {
+      map.set(name, decodeURIComponent(value));
+    } catch {
+      map.set(name, value); // malformed percent-encoding: keep the raw value
+    }
   }
   return map;
 }

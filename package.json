@@ -26,7 +26,7 @@
   "devDependencies": {
     "@changesets/changelog-github": "^0.7.0",
     "@changesets/cli": "^2.31.1",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^6.0.3"
   },
@@ -34,8 +34,14 @@
     "overrides": {
       "ip-address": "^10.7.4",
       "postcss": "^8.5.10",
-      "hono": ">=4.13.11",
-      "js-yaml": "^4.2.0",
+      "cross-spawn@>=7.0.0 <7.1.1": ">=7.1.1 <8",
+      "semver@>=7.0.0 <7.8.6": ">=7.8.6 <8",
+      "semver@>=6.0.0 <6.3.2": ">=6.3.2 <7",
+      "minimatch@>=7.0.0 <11.0.25": "11.0.25",
+      "@isaacs/nonrecursive-glob-match@<=1.1.14": "1.1.13",
+      "postcss-selector-parser@<7.1.8": ">=7.1.8 <8",
+      "systeminformation": ">=5.33.19 <6",
+      "js-yaml": "^4.3.3",
       "read-yaml-file": "^2.1.0",
       "@babel/core": "^7.29.6",
       "brace-expansion@>=5.0.0 <5.0.6": ">=5.0.6",
@@ -47,14 +53,6 @@
       "zod@<4.6.6": "^4.6.6",
       "body-parser@<2.4.0": "^2.4.0",
       "qs@<6.16.0": "^6.16.0"
-    },
-    "auditConfig": {
-      "ignoreCves": [
-        "CVE-2026-53550"
-      ],
-      "ignoreGhsas": [
-        "GHSA-h67p-54hq-rp68"
-      ]
     }
   }
 }

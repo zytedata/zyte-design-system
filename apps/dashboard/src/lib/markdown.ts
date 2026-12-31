@@ -124,7 +124,7 @@ function splitFrontMatter(markdown: string): {
   body: string;
 } {
   const match = markdown.match(
-    /^(?:\s*<!--[\s\S]*?-->\s*)*---\r?\n([\s\S]*?)\r?\n---\r?\n?/,
+    /^\s*(?:<!--(?:(?!-->)[\s\S])*-->\s*)*---\r?\n([\s\S]*?)\r?\n---\r?\n?/,
   );
   if (!match) return { frontmatter: null, body: markdown };
   return {

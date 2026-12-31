@@ -100,7 +100,7 @@ function splitFrontmatter(md: string): { frontmatter: string; body: string } {
   // YAML block — composed template files start with one, so a naive `^---`
   // match would fail and dump the entire token frontmatter into the body.
   const match = md.match(
-    /^(?:\s*<!--[\s\S]*?-->\s*)*---\r?\n([\s\S]*?)\r?\n---\r?\n?/,
+    /^\s*(?:<!--(?:(?!-->)[\s\S])*-->\s*)*---\r?\n([\s\S]*?)\r?\n---\r?\n?/,
   );
   if (!match) return { frontmatter: "", body: md };
   return {
@@ -124,7 +124,13 @@ const BASE_END_MARKER_RE = /^--- END BASE ---$/m;
  * downloadable file.
  */
 function stripLayerScaffolding(md: string): string {
-  const withoutComments = md.replace(/<!--[\s\S]*?-->/g, "");
+  let withoutComments = md;
+  // Loop until stable so nested fragments such as "<!<!--x-->--" cannot
+  // reassemble a comment opener after one pass.
+  for (let prev = ""; prev !== withoutComments; ) {
+    prev = withoutComments;
+    withoutComments = withoutComments.replace(/<!--[\s\S]*?-->/g, "");
+  }
   const kept: string[] = [];
   let inBanner = false;
   for (const line of withoutComments.split(/\r?\n/)) {
@@ -260,10 +266,17 @@ export async function readTemplate(
   const dir = await firstExistingDir(productId);
   if (!dir) return null;
 
+  const root = path.resolve(dir);
+  const mdPath = path.resolve(root, `${id}.md`);
+  const htmlPath = path.resolve(root, `${id}.html`);
+  if (!mdPath.startsWith(root + path.sep) || !htmlPath.startsWith(root + path.sep)) {
+    return null; // refuse any id that resolves outside the template directory
+  }
+
   try {
     const [md, html] = await Promise.all([
-      fs.readFile(path.join(dir, `${id}.md`), "utf-8"),
-      fs.readFile(path.join(dir, `${id}.html`), "utf-8"),
+      fs.readFile(mdPath, "utf-8"),
+      fs.readFile(htmlPath, "utf-8"),
     ]);
     const { frontmatter, body } = splitFrontmatter(md);
     const { overlay, base } = splitLayers(body);
